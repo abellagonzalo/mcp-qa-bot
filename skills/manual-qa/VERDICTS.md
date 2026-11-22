@@ -46,7 +46,7 @@ Reference for steps 6 and 7 of [SKILL.md](SKILL.md#6-verdicts).
   `preconditions` the exact state before the test, `test_data` the actual values used
   (ids, users, keys, bodies, not descriptions of them), and `steps` the numbered actions,
   one action each, with action verbs ("Send", "Read", "Run"), not "check" or "verify".
-  These are lists of one-line strings. `input` still works for older verdicts.
+  These are lists of one-line strings.
 - Each test lists what it verified as `checks`, one per observable fact (status code,
   each field, DB row, log line): `check` names it, `expected` and `actual` are the
   concrete values (`not null`, not "set"), `ok` is `true` or `false`, and `evidence`
@@ -54,8 +54,7 @@ Reference for steps 6 and 7 of [SKILL.md](SKILL.md#6-verdicts).
   item, shown as E1). The report shows them as numbered Expected and Actual result
   lists; each actual result links its evidence, and the proof of a failed check is
   shown right under it. A `pass` has every check `ok`; a `fail` has at least one that
-  isn't. Free-text `expected`/`actual` still work for a test that isn't a list of
-  facts.
+  isn't.
 - `note` is one or two sentences of context for this test (why a retry, a deviation
   from the plan). Anything a reader should act on even though the test passed, such as
   a surprising behaviour, a risk or a gap in the ticket, goes in the top-level

@@ -32,8 +32,7 @@ side effects).
 
 ### Tools
 
-Call `preferred_tools(dir)` with the planned session folder (e.g.
-`./qa/<ticket>-<YYYYMMDD>-<HHMM>` in the repo) and plan with those tools: they say which command
+Call `preferred_tools(dir)` with the planned session folder and plan with those tools: they say which command
 to use for HTTP, DB reads, auth, cluster checks, tickets, PRs and deploys in this
 project. If none are configured for a job, use what the repo and the env clearly
 support, and say so in the plan.
@@ -82,6 +81,8 @@ existing behaviour.
 
 - **One representative input per test.** Leave combinations to unit and integration
   tests. Size inputs to the behaviour: big enough to cross a limit, no bigger.
+- Created entities get **unique ids / idempotency keys** (e.g. `qa-pay123-t1-<date>`)
+  so reruns don't collide.
 - An **idempotency check** resubmits the same key and the same payload after a first
   submit that succeeded.
 - Behaviour that can't be triggered from outside (it needs a code change, a fault
@@ -163,9 +164,8 @@ approval again. The user's own commands in the pane need no approval.
 
 ## 5. Execute
 
-1. `open_session(name, dir)`: use e.g. `name="pay-123"` and a fresh folder named
-   with the date and the local hour and minute it starts, like
-   `./qa/pay-123-20261113-1909`, so reruns on the same day don't collide. Give the user the `tmux attach` command it returns, then
+1. `open_session(name, dir)` with a fresh folder under `./qa/` in the repo. Give the
+   user the `tmux attach` command it returns, then
    **wait** until they say they've attached (or that they don't want to watch) before
    the first `exec`. Commands finish in milliseconds, so without this pause the whole
    run is over before anyone can attach.
@@ -175,12 +175,11 @@ approval again. The user's own commands in the pane need no approval.
 3. Run each approved command with `exec`. Note the entry id (`#N`) of every result;
    verdicts cite them. Line numbers in `exec` output are the ones you cite.
 4. If `exec` (or `poll`) returns:
-   - **BUSY**: the user is typing or a command is running. Don't type over them. Wait,
-     `peek`, or ask.
+   - **BUSY**: Don't type over them. Wait, `peek`, or ask.
    - **TIMEOUT**: `peek` to see progress; `interrupt` if it hangs. Never retry a
      dangerous command blindly.
-   - **NO_START**: the command was typed but the shell never reported it starting.
-     `peek` to see what the pane shows; tell the user rather than retyping it.
+   - **NO_START**: `peek` to see what the pane shows; tell the user rather than
+     retyping it.
    - A refusal (hard limit, production, forbidden SQL): don't try to get around it.
      Report it and adjust the plan with the user.
    - From `poll`: **exhausted** means the state wasn't reached in time, which is a
@@ -203,12 +202,9 @@ Write them in the shape and by the rules in [VERDICTS.md](VERDICTS.md).
 
 ## 7. Report
 
-Call `render_report(verdicts)`. If it returns warnings about the verdicts, fix the
-verdicts and render again until none are left. Warnings starting "Log anomaly" or
-"Manual entries no verdict cites" are about the log itself (forged or stray markers,
-`exec` calls with no markers, commands typed in the pane that no test cites): they
-can't be fixed through verdicts. Don't hide them by citing entries that don't support
-a test; list them for the user in your chat reply.
+Call `render_report(verdicts)`. Fix the verdicts and render again until no verdict
+warnings are left. Don't hide log warnings by citing entries that don't support a
+test; list them for the user in your chat reply.
 
 For image evidence see [VERDICTS.md](VERDICTS.md#image-evidence). Then reply in chat with the report path, the
 pass/fail summary, any side effects left in the env (created rows, messages), and

@@ -132,7 +132,9 @@ async def exec_command(command: str, timeout: float | None = None) -> str:
     Use literal values (full URL, ids, payloads) so the command itself is the proof.
     Split long commands over lines with trailing '\\' continuations; multi-line SQL goes
     in one heredoc, e.g. psql ... <<'SQL' / ... / SQL. for/while/until loops are allowed,
-    on one line or over several (do ... done); to wait for a state, prefer poll.
+    on one line or over several (do ... done); to wait for a state, prefer poll. Any
+    other multi-line input (a newline inside quotes, two heredocs, a heredoc inside a
+    loop) is refused.
 
     Any executable may run; prefer the tools from preferred_tools. Refused (hard
     limits): $(...)/backticks, output redirection (except 2>&1 and >/dev/null), background jobs (&, nohup, disown),

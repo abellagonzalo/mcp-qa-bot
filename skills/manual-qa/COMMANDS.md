@@ -41,9 +41,6 @@ How to write the commands in a plan: the recipes behind the core rules in [SKILL
 - **Loops** (`for`/`while`/`until … done`) are allowed, on one line or over several.
   Loop variables (`$i`) are control flow, not values, so the literal-values rule
   doesn't cover them. Every other limit still applies inside the loop.
-- Anything else multi-line (a newline inside quotes, two heredocs, a heredoc inside a
-  loop) is refused by `exec`. Only ` \` continuations, one heredoc and loops are
-  allowed.
 
 
 ## Async behaviour: `poll` or a loop
@@ -52,9 +49,7 @@ When you design a test, choose how to wait or repeat:
 
 - **`poll`** when the test waits for a state: a scheduler job, a listener, delayed
   processing. `poll(command, until, interval=20, max_attempts=10)` runs a read
-  command until its output matches the `until` regex. Each attempt is a recorded
-  entry, the group gets an id (`P1`), and the report shows the group as one block
-  (first and last attempt). Size `interval × max_attempts` to the longest wait you'd
+  command until its output matches the `until` regex. Size `interval × max_attempts` to the longest wait you'd
   accept, and write it in the plan as the expected outcome ("PROCESSED within 3 min").
 
   ```text
@@ -74,9 +69,6 @@ When you design a test, choose how to wait or repeat:
 
 The choice is yours; say which one each test uses in the plan. A `poll` or loop that
 runs a dangerous command goes through the danger review with its repeat count.
-- Created entities get **unique ids / idempotency keys** (e.g. `qa-pay123-t1-<date>`)
-  so reruns don't collide.
-
 
 ## Loading credentials
 
