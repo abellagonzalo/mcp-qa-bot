@@ -1,6 +1,6 @@
 ---
 name: manual-qa
-description: Manually test a PR or ticket on dev or staging the way a person would — real endpoints, real database, real logs. Reads the change, plans the tests with a danger review, waits for your approval, then runs them in a tmux session you can watch and renders a QA report as proof. Needs the qa-bot MCP server.
+description: Manually test a PR or ticket on dev/staging and produce a QA report as proof.
 argument-hint: "[PR or ticket] [staging|dev]"
 disable-model-invocation: true
 ---
@@ -46,6 +46,8 @@ the env clearly support, and say so in the plan.
   it (search the repo, the git log, the ticket's links), then confirm that code is in
   the build the env runs (below).
 - Read the linked ticket when one exists, with the configured ticket tool.
+- Read the target repo's `GLOSSARY.md` and name behaviours, tests and findings in its
+  terms.
 - Read the service's code: endpoints, request shapes, feature flags, DB tables, and
   which process does any async work (app, worker, scheduler). The repo is the source
   of truth for endpoints.
@@ -112,6 +114,9 @@ For each test, write:
 - **Commands**: the exact commands it will run, using the preferred tool for each job,
   and whether it waits with `poll` or repeats with a loop.
 
+The plan is done when every behaviour from step 1 maps to at least one test or a
+skipped test, and every command is labelled read-only or dangerous (step 3).
+
 ### Commands
 
 Commands are **literal**: the command itself is the proof, so a reviewer can read it
@@ -177,7 +182,8 @@ The user's own commands in the pane need no approval.
      poll group early: find out why before polling again.
 5. Commands the user runs in the pane are recorded as manual entries. You may cite
    them.
-6. `close_session(keep_tmux=true)` when done, so the user can still scroll the pane
+6. Execution is done when every approved command has an entry id (`#N`) or a recorded
+   reason it didn't run. Then `close_session(keep_tmux=true)`, so the user can still scroll the pane
    (recording has stopped). Tell them to end it with `tmux kill-session -t <name>`.
 
 ## 6. Verdicts
