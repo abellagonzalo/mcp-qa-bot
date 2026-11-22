@@ -10,7 +10,7 @@ danger review, approval, verdicts) lives in the [`manual-qa` skill](skills/manua
 | | Execution tool (this server) | QA skill (`skills/manual-qa`) |
 |---|---|---|
 | Owns | tmux session, running commands, detecting when they finish, the session log, rendering the report (as text or images), hard safety limits | understanding the change, planning tests, danger review, approval gate, verdicts |
-| Guarantees | the log is complete and tamper-evident; report evidence is copied verbatim from the log; forbidden commands never run | the plan is approved before anything runs; every verdict cites log entries |
+| Guarantees | the log is complete and its hash detects accidental edits; report evidence is copied verbatim from the log; agent commands that break a hard limit are refused | the plan is approved before anything runs; every verdict cites log entries |
 
 ## Tools
 
@@ -78,8 +78,12 @@ One exec policy (`qa_bot/policy.py`) checks every agent command right before it 
 typed, inside the session itself, so no code path types an unchecked agent command.
 A refusal raises `Refused` with a reason, and nothing is typed or recorded.
 
-- Any executable may run. There is no allowlist: the approval gate in the skill and the
-  production guard are the safety boundary. Which tools to use is guidance (see
+These limits are a best-effort guardrail against honest mistakes, not a security
+boundary: `sh -c`, `python -c`, a script file, `psql -f`, a shell alias, or a production
+name the pattern misses all get past them. The safety boundary is the approval gate in
+the skill and the human watching the pane.
+
+- Any executable may run. There is no allowlist. Which tools to use is guidance (see
   [Preferred tools](#preferred-tools)).
 - Refused: `$(…)`, backticks, process substitution, output redirection (`2>&1` and
   `>/dev/null` are fine), background jobs (`&`, `nohup`, `disown`), and multi-line input
@@ -91,8 +95,8 @@ A refusal raises `Refused` with a reason, and nothing is typed or recorded.
 - Production guard, checked before every `exec` because a human can switch context
   mid-session. It refuses if the command, the pane's `KUBECONFIG` context, cluster or
   server, or the pane's `PGHOST`, `PGDATABASE`, `PGSERVICE`, `PGSERVICEFILE` or
-  `DATABASE_URL` matches
-  `QA_BOT_PROD_PATTERN`.
+  `DATABASE_URL` matches `QA_BOT_PROD_PATTERN`. It only sees names, so a production
+  target behind a name the pattern doesn't match is not caught.
 
 Commands the human types are not restricted. They are recorded and shown in the
 report as manual entries.
@@ -177,5 +181,5 @@ npx @modelcontextprotocol/inspector .venv/bin/python qa_server.py
 
 - Redacting secrets that leak through command *output* (e.g. a service echoing a token
   back). Credentials in commands stay out of the log by a skill rule: they are always
-  shell variables (`$TOKEN`), never literals.
+  shell variables (`$TOKEN`), never literals. Read the report before sharing it.
 - Browser-driven testing.
