@@ -284,18 +284,22 @@ async def render_report(
     Args:
         verdicts: The verdicts object. If given it is written to <dir>/verdicts.json;
             otherwise <dir>/verdicts.json is read. Shape:
-            {"ticket", "env", "build", "findings": ["…"], "tests": [{"id", "goal", "input",
-            "verdict": "pass|fail|skipped", "checks": [{"check", "expected", "actual",
-            "ok": true}], "expected", "actual", "note",
-            "evidence": [{"entry": 2, "title": "…"}, {"entry": 4, "lines": "1-3", "title": "…"},
-            {"poll": 1, "title": "…"}]}]}
-            Each evidence title says in plain words what the block shows (not the
-            command); it heads the block in the report.
-            checks render as a table, one row per observable fact; a pass has every
-            check ok. findings are report-level, one sentence each: things to act on
-            even when tests pass. input, expected, actual, note, check cells and
-            findings are one-line inline markdown: put endpoints, payloads, keys, ids,
-            statuses and values in `backticks`.
+            {"ticket", "env", "build", "findings": ["…"], "tests": [{
+              "id": "T1", "goal", "requirement", "verdict": "pass|fail|skipped",
+              "preconditions": ["…"], "test_data": ["…"], "steps": ["…"],
+              "checks": [{"check", "expected", "actual", "ok": true, "evidence": [1]}],
+              "evidence": [{"entry": 2, "title": "…"}, {"entry": 4, "lines": "1-3", "title": "…"},
+                           {"poll": 1, "title": "…"}],
+              "note"}]}
+            checks render as numbered Expected and Actual result lists, one item per
+            observable fact; a pass has every check ok, a fail at least one not ok.
+            A check's evidence lists positions in the test's evidence list ([1] is the
+            first item, shown as E1); each actual result links it, and the proof of a
+            failed check is shown right under it. Each evidence title says in plain
+            words what the block shows (not the command); it heads the block.
+            findings are report-level, one sentence each. goal, requirement, note,
+            the items of preconditions, test_data and steps, check fields and
+            findings are one-line inline markdown.
             An entry id that belongs to a poll group (or {"poll": n}) shows the whole
             group as one block: first and last attempt. Cite {"entry": id, "lines": ...}
             to show just that attempt.

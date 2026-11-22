@@ -49,12 +49,8 @@ Reference for steps 6 and 7 of [SKILL.md](SKILL.md#6-verdicts).
   These are lists of one-line strings.
 - Each test lists what it verified as `checks`, one per observable fact (status code,
   each field, DB row, log line): `check` names it, `expected` and `actual` are the
-  concrete values (`not null`, not "set"), `ok` is `true` or `false`, and `evidence`
-  lists the positions of its proof in the test's `evidence` list (`[1]` is the first
-  item, shown as E1). The report shows them as numbered Expected and Actual result
-  lists; each actual result links its evidence, and the proof of a failed check is
-  shown right under it. A `pass` has every check `ok`; a `fail` has at least one that
-  isn't.
+  concrete values (`not null`, not "set"), and `evidence` points at the evidence
+  items that prove it.
 - `note` is one or two sentences of context for this test (why a retry, a deviation
   from the plan). Anything a reader should act on even though the test passed, such as
   a surprising behaviour, a risk or a gap in the ticket, goes in the top-level
@@ -68,9 +64,7 @@ Reference for steps 6 and 7 of [SKILL.md](SKILL.md#6-verdicts).
 - Each evidence item is an entry id (whole entry) or `{"entry": id, "lines": "a-b"}`.
   Give each one a `title`: what it shows, in plain words ("Cancel returns 200 with
   status CANCELLED"), not the command. It becomes the block's heading, after its
-  E-number.
-  For a poll group, cite `{"poll": 1, "title": "…"}` or any attempt's entry id: the
-  report shows the group as one block. Cite `{"entry": id, "lines": "a-b"}` to show only that attempt.
+  E-number. For a poll group, cite the whole group unless one attempt is the proof.
 - A failure states actual vs expected. It may point to a bug in the code or in the
   ticket; say which you think it is in `note`.
 - Judge from the text output `exec` returns.
