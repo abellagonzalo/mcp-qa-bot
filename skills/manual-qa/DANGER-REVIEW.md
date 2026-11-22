@@ -15,9 +15,9 @@ Anything that changes state or leaks a secret:
 - Deploys and CI workflow dispatches; publishing to a message broker (Kafka, RabbitMQ,
   queues, topics).
 - Anything that notifies customers, moves money or books, even on staging.
-- Printing a credential (see [Credentials](SKILL.md#credentials)), even if it changes nothing.
-  Avoid it: if you can't, say which secret it reveals and where it would end up (log,
-  report, images).
+- Printing a credential (see [Credentials](SKILL.md#credentials)), even if it
+  changes nothing. Find a check that prints only the name; if there is none, say which
+  secret it reveals and where it would end up (log, report, images).
 
 ## What the plan shows
 
@@ -36,12 +36,12 @@ commands: every command is read-only.**
 
 ## Surgical SQL writes
 
-- Never propose `truncate`, `drop`, or `delete`/`update` without a `where`. Never
-  propose a `where` that matches by range, pattern, date or status (`id > …`, `like`,
-  `created_at < …`, `state = 'FAILED'`), and never bulk-reset endpoints (purge, reset,
-  delete-all). `exec` refuses some of these; the rest are on you.
 - Change rows by primary key with literal values (`where id in (1201, 1202)`), and
   only rows this run created or rows the plan names.
+- That rules out `truncate`, `drop`, `delete`/`update` without a `where`, any `where`
+  that matches by range, pattern, date or status (`id > …`, `like`,
+  `created_at < …`, `state = 'FAILED'`), and bulk-reset endpoints (purge, reset,
+  delete-all). `exec` refuses some of these; the rest are on you.
 - Run an approved write in two steps:
   1. The same `where` as a `select`. Check that the count matches the plan before going
      on.
